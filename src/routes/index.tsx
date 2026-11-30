@@ -17,19 +17,28 @@ import floralImg from "@/assets/roses-corner.png";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Monika & Varun · The Royal Wedding Reception" },
+      { title: "Monika & Varun · The Grand Wedding Reception" },
       {
         name: "description",
         content:
-          "Monika and Varun request the pleasure of your company at their Grand Wedding Reception on Wednesday, 16 December 2026, 8:00 PM.",
+          "Together with their families, Monika and Varun request the pleasure of your company at their Grand Wedding Reception on Wednesday, 16 December 2026, 8:00 PM.",
       },
-      { property: "og:title", content: "Monika & Varun · The Royal Wedding Reception" },
+      { property: "og:title", content: "Monika & Varun · The Grand Wedding Reception" },
       {
         property: "og:description",
-        content: "16 December 2026 · 8:00 PM · The Grand Wedding Reception",
+        content:
+          "Together with their families, Monika and Varun request the pleasure of your company at their Grand Wedding Reception on Wednesday, 16 December 2026, 8:00 PM.",
       },
+      { property: "og:image", content: "/og-image.jpg" },
+      { property: "og:image:alt", content: "Monika & Varun Wedding Reception" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Monika & Varun · The Grand Wedding Reception" },
+      {
+        name: "twitter:description",
+        content: "Wednesday, 16 December 2026 · 8:00 PM · The Grand Wedding Reception.",
+      },
+      { name: "twitter:image", content: "/og-image.jpg" },
     ],
   }),
   component: Invite,

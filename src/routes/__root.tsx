@@ -78,14 +78,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Aarav & Diya" },
-      { name: "description", content: "Wedding invitation" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Aarav & Diya" },
-      { property: "og:description", content: "Wedding invitation" },
+      { title: "Monika & Varun · The Grand Wedding Reception" },
+      {
+        name: "description",
+        content:
+          "Together with their families, Monika and Varun request the pleasure of your company on Wednesday, 16th December 2026 at 8:00 PM.",
+      },
+      { property: "og:title", content: "Monika & Varun · The Grand Wedding Reception" },
+      {
+        property: "og:description",
+        content:
+          "Together with their families, Monika and Varun request the pleasure of your company on Wednesday, 16th December 2026 at 8:00 PM.",
+      },
+      { property: "og:image", content: "/og-image.jpg" },
+      { property: "og:image:alt", content: "Monika & Varun Wedding Reception" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Monika & Varun · The Grand Wedding Reception" },
+      {
+        name: "twitter:description",
+        content: "Wednesday, 16 December 2026 · 8:00 PM · The Grand Wedding Reception.",
+      },
+      { name: "twitter:image", content: "/og-image.jpg" },
     ],
     links: [
       {
