@@ -4,13 +4,14 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FormEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import hero from "@/assets/palace-hero.jpg";
 import foil from "@/assets/gold-foil.jpg";
 import chandelierImg from "@/assets/chandelier.png";
-import coupleImg from "@/assets/couple-reception.jpg";
+import coupleImg from "@/assets/couple-dance.jpg";
 import floralImg from "@/assets/roses-corner.png";
 
 export const Route = createFileRoute("/")({
@@ -420,6 +421,194 @@ function Flecks() {
   );
 }
 
+/* ---------------- interactive in-page RSVP ---------------- */
+
+function RsvpCard() {
+  const [attending, setAttending] = useState<boolean | null>(null);
+  const [name, setName] = useState("");
+  const [guests, setGuests] = useState("2");
+  const [wishes, setWishes] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("varun_monika_rsvp");
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (typeof data.attending === "boolean") {
+          setAttending(data.attending);
+          setName(data.name || "");
+          setGuests(data.guests || "2");
+          setWishes(data.wishes || "");
+          setSubmitted(true);
+        }
+      }
+    } catch {}
+  }, []);
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (attending === null || !name.trim()) return;
+    const payload = {
+      attending,
+      name: name.trim(),
+      guests,
+      wishes: wishes.trim(),
+      timestamp: new Date().toISOString(),
+    };
+    try {
+      localStorage.setItem("varun_monika_rsvp", JSON.stringify(payload));
+    } catch {}
+    setSubmitted(true);
+  };
+
+  const whatsappMsg = attending
+    ? encodeURIComponent(
+        `Hi Varun & Monika! ${name || "A guest"} will joyfully attend your Wedding Reception on 16th Dec! (${guests} guest${guests === "1" ? "" : "s"})${wishes ? ` Wishes: "${wishes}"` : ""}`,
+      )
+    : encodeURIComponent(
+        `Hi Varun & Monika! Warm wishes from ${name || "a guest"}. Regretfully we will not be able to attend your Wedding Reception on 16th Dec, but sending you both our heartfelt congratulations!`,
+      );
+
+  return (
+    <div className="w-full max-w-md mx-auto">
+      {submitted ? (
+        <Frame className="glass px-6 py-8 text-center sm:px-8">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-2xl text-gold">
+            {attending ? "✓" : "♡"}
+          </span>
+          <h4 className="mt-4 font-display text-3xl font-light italic text-gold-soft">
+            {attending ? "Joyfully Received!" : "Warmly Received"}
+          </h4>
+          <p className="mt-2 text-sm leading-relaxed text-gold-soft/85">
+            {attending ? (
+              <>
+                Thank you, <strong className="text-gold font-normal">{name}</strong>! Varun & Monika look forward to celebrating their special evening with you on <strong>16th December 2026</strong>.
+              </>
+            ) : (
+              <>
+                Thank you for letting us know, <strong className="text-gold font-normal">{name}</strong>. You will be warmly remembered and missed!
+              </>
+            )}
+          </p>
+
+          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <a
+              href={`https://wa.me/?text=${whatsappMsg}`}
+              target="_blank"
+              rel="noreferrer"
+              className="premium-action smallcaps inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-6 py-2.5 !text-[0.7rem] text-gold-soft transition-all hover:bg-gold/25"
+            >
+              <span>Share via WhatsApp</span>
+              <span aria-hidden>→</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setSubmitted(false)}
+              className="smallcaps inline-flex items-center gap-2 rounded-full border border-gold/30 bg-background/40 px-5 py-2.5 !text-[0.65rem] text-gold/75 hover:border-gold hover:text-gold cursor-pointer"
+            >
+              Change Response
+            </button>
+          </div>
+        </Frame>
+      ) : (
+        <Frame className="glass px-6 py-8 text-left sm:px-8">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <p className="smallcaps text-gold/80 !text-[0.65rem] mb-2.5 text-center">
+                Will you be attending?
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAttending(true)}
+                  className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-center transition-all cursor-pointer ${
+                    attending === true
+                      ? "border-gold bg-gold/25 text-gold-soft shadow-[0_0_15px_rgba(230,207,159,0.25)]"
+                      : "border-gold/30 bg-background/40 text-gold/70 hover:border-gold/60 hover:text-gold"
+                  }`}
+                >
+                  <span className="font-display text-lg text-emerald-400">✓</span>
+                  <span className="smallcaps !text-[0.68rem]">Yes, Attending</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAttending(false)}
+                  className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-center transition-all cursor-pointer ${
+                    attending === false
+                      ? "border-gold bg-gold/25 text-gold-soft shadow-[0_0_15px_rgba(230,207,159,0.25)]"
+                      : "border-gold/30 bg-background/40 text-gold/70 hover:border-gold/60 hover:text-gold"
+                  }`}
+                >
+                  <span className="font-display text-lg text-rose-300">✕</span>
+                  <span className="smallcaps !text-[0.68rem]">Cannot Attend</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="rsvp-name" className="smallcaps block text-gold/80 !text-[0.62rem] mb-1">
+                Your Name / Family Name
+              </label>
+              <input
+                id="rsvp-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Rahul Sharma & Family"
+                className="w-full rounded-lg border border-gold/30 bg-background/60 px-3.5 py-2 text-sm text-gold-soft placeholder-gold/30 outline-none transition-colors focus:border-gold"
+              />
+            </div>
+
+            {attending === true && (
+              <div>
+                <label htmlFor="rsvp-guests" className="smallcaps block text-gold/80 !text-[0.62rem] mb-1">
+                  Number of Guests
+                </label>
+                <select
+                  id="rsvp-guests"
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value)}
+                  className="w-full rounded-lg border border-gold/30 bg-background/90 px-3.5 py-2 text-sm text-gold-soft outline-none transition-colors focus:border-gold"
+                >
+                  <option value="1">1 Guest</option>
+                  <option value="2">2 Guests</option>
+                  <option value="3">3 Guests</option>
+                  <option value="4">4 Guests</option>
+                  <option value="5+">5+ Guests (Family)</option>
+                </select>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="rsvp-wishes" className="smallcaps block text-gold/80 !text-[0.62rem] mb-1">
+                Warm Wishes (Optional)
+              </label>
+              <input
+                id="rsvp-wishes"
+                type="text"
+                value={wishes}
+                onChange={(e) => setWishes(e.target.value)}
+                placeholder="Blessings & wishes for Varun & Monika..."
+                className="w-full rounded-lg border border-gold/30 bg-background/60 px-3.5 py-2 text-sm text-gold-soft placeholder-gold/30 outline-none transition-colors focus:border-gold"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={attending === null || !name.trim()}
+              className="premium-action foil-fill smallcaps mt-3 w-full rounded-full py-3.5 !text-[0.72rem] text-primary font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              Confirm RSVP
+            </button>
+          </form>
+        </Frame>
+      )}
+    </div>
+  );
+}
+
 /* ---------------- page ---------------- */
 
 function Invite() {
@@ -673,22 +862,31 @@ function Invite() {
             width={1024}
             height={1408}
             className="absolute inset-0 h-full w-full object-contain object-bottom"
-            style={{ filter: "saturate(.9) drop-shadow(0 20px 40px rgba(0,0,0,.6))" }}
+            style={{ filter: "saturate(.95) drop-shadow(0 20px 40px rgba(0,0,0,.6))" }}
           />
         </div>
-        <div className="relative z-10 shrink-0 px-6 pb-12">
+        <div className="relative z-10 shrink-0 px-6 pb-8">
           <div data-hero-meta>
             <Rule />
           </div>
           <p
             data-hero-meta
-            className="mt-5 font-display text-2xl font-light tracking-[0.4em] text-gold-soft sm:text-4xl"
+            className="mt-4 font-display text-2xl font-light tracking-[0.4em] text-gold-soft sm:text-4xl"
           >
             16 · XII · 2026 · 8:00 PM
           </p>
-          <p data-hero-meta className="smallcaps mt-3 text-gold/70">
+          <p data-hero-meta className="smallcaps mt-2 text-gold/70">
             The Grand Wedding Reception
           </p>
+          <div
+            data-hero-meta
+            className="mt-4 flex flex-col items-center gap-1.5 animate-bounce opacity-85"
+          >
+            <span className="smallcaps !text-[0.62rem] !tracking-[0.35em] text-gold font-medium">
+              Scroll Down
+            </span>
+            <span className="text-gold text-base leading-none">↓</span>
+          </div>
         </div>
       </section>
 
@@ -716,7 +914,7 @@ function Invite() {
               {
                 r: "The Bride",
                 n: "Monika",
-                img: "/photos/monika-royal.jpg",
+                img: "/photos/monika-portrait.jpg",
                 l1: "An enchanting smile, timeless beauty, and a grace that needs no introduction;",
                 l2: "beneath it all lies a heart filled with kindness, patience, and unconditional care.",
               },
@@ -815,9 +1013,9 @@ function Invite() {
               },
               {
                 n: "II",
-                t: "Toast & Celebration",
+                t: "The First Dance & Toast",
                 d: "Wednesday, 16 December 2026",
-                s: "8:45 PM · Cake cutting, champagne toast & music",
+                s: "8:45 PM · Couple's First Dance, Royal Toast & Music",
               },
               {
                 n: "III",
@@ -871,50 +1069,49 @@ function Invite() {
           flip="scale(-1,-1)"
           className="absolute bottom-0 right-0 h-40 w-40 opacity-85 sm:h-56 sm:w-56"
         />
-        <div className="relative flex min-h-[44rem] flex-col items-center px-6 pt-40">
+        <div className="relative flex min-h-[44rem] flex-col items-center px-6 pt-36 pb-20">
           <p data-reveal className="smallcaps text-gold/80">
             Kindly respond
           </p>
           <h3
             data-reveal
-            className="mt-5 font-display text-5xl font-light italic leading-tight foil-text sm:text-6xl"
+            className="mt-4 font-display text-5xl font-light italic leading-tight foil-text sm:text-6xl"
           >
             Will you join
             <br />
             our celebration?
           </h3>
           <div data-reveal>
-            <Rule className="mt-7" />
+            <Rule className="my-6" />
           </div>
-          <a
-            data-reveal
-            href="mailto:?subject=RSVP%20%E2%80%94%20Varun%20%26%20Monika%20Reception&body=We%20will%20be%20there!%20Number%20of%20guests%3A%20"
-            className="premium-action foil-fill smallcaps mt-10 inline-flex items-center gap-4 rounded-full px-12 py-4 !text-[0.75rem] text-primary"
-          >
-            RSVP <span aria-hidden className="h-[0.5px] w-6 bg-primary/70" />
-          </a>
-          <a
-            data-reveal
-            href={MAPS}
-            target="_blank"
-            rel="noreferrer"
-            className="premium-action smallcaps mt-5 inline-flex items-center gap-3 rounded-full border-[0.5px] border-gold/60 bg-background/40 px-8 py-3 text-gold-soft backdrop-blur transition-colors duration-500 hover:border-gold hover:bg-background/60"
-          >
-            Directions{" "}
-            <span aria-hidden className="font-display text-base normal-case tracking-normal">
-              →
-            </span>
-          </a>
-          <a
-            data-reveal
-            href={CAL}
-            target="_blank"
-            rel="noreferrer"
-            className="premium-link smallcaps mt-6 text-gold/60 transition-colors hover:text-gold"
-          >
-            Add to calendar
-          </a>
-          <p data-reveal className="mt-16 font-script text-4xl text-gold/80">
+
+          <div data-reveal className="w-full">
+            <RsvpCard />
+          </div>
+
+          <div data-reveal className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={MAPS}
+              target="_blank"
+              rel="noreferrer"
+              className="premium-action smallcaps inline-flex items-center gap-3 rounded-full border-[0.5px] border-gold/60 bg-background/40 px-7 py-3 text-gold-soft backdrop-blur transition-colors duration-500 hover:border-gold hover:bg-background/60"
+            >
+              Directions{" "}
+              <span aria-hidden className="font-display text-base normal-case tracking-normal">
+                →
+              </span>
+            </a>
+            <a
+              href={CAL}
+              target="_blank"
+              rel="noreferrer"
+              className="premium-link smallcaps text-gold/70 transition-colors hover:text-gold px-4 py-3"
+            >
+              Add to calendar
+            </a>
+          </div>
+
+          <p data-reveal className="mt-14 font-script text-4xl text-gold/80">
             With love, Varun & Monika
           </p>
         </div>
