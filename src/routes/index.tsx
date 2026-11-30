@@ -346,7 +346,7 @@ function ScratchHeart() {
               16
             </p>
             <p className="font-display text-2xl italic text-gold-soft">December</p>
-            <p className="smallcaps mt-2 !text-[0.6rem] text-gold/70">8:00 PM · MMXXVI</p>
+            <p className="smallcaps mt-2 !text-[0.6rem] text-gold/70">8:00 PM · 2026</p>
           </div>
         </div>
         <canvas
